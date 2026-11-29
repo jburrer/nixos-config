@@ -194,18 +194,6 @@
   };
 
   # seerr
-  #virtualisation.oci-containers.containers."jellyseerr" = {
-  #  image = "fallenbagel/jellyseerr";
-  #  user = "10000:10000";
-  #  volumes = [ "/srv/state/jellyseerr:/app/config" ];
-  #  ports = [ "5055:5055" ];
-  #  extraOptions = [ "--network=medianet" ];
-  #};
-  #services.nginx.virtualHosts."jellyseerr.n3mohomelab.xyz" = {
-  #  forceSSL = true;
-  #  useACMEHost = "n3mohomelab.xyz";
-  #  locations."/".proxyPass = "http://localhost:5055";
-  #};
   virtualisation.oci-containers.containers."seerr" = {
     image = "ghcr.io/seerr-team/seerr:latest";
     user = "10000:10000";
@@ -235,24 +223,6 @@
     useACMEHost = "n3mohomelab.xyz";
     locations."/".proxyPass = "http://localhost:4533";
   };
-
-  ## aurral
-  #virtualisation.oci-containers.containers."aurral" = {
-  #  image = "ghcr.io/lklynet/aurral:latest";
-  #  user = "10000:10000";
-  #  ports = [ "3001:3001" ];
-  #  volumes = [
-  #    "/srv/state/aurral:/app/backend/data"
-  #    "/srv/storage/aurral:/app/downloads"
-  #  ];
-  #  environment."DOWNLOAD_FOLDER" = "/srv/storage/aurral";
-  #  extraOptions = [ "--network=medianet" ];
-  #};
-  #services.nginx.virtualHosts."aurral.n3mohomelab.xyz" = {
-  #  forceSSL = true;
-  #  useACMEHost = "n3mohomelab.xyz";
-  #  locations."/".proxyPass = "http://localhost:3001";
-  #};
 
   # radarr
   virtualisation.oci-containers.containers."radarr" = {
@@ -609,6 +579,29 @@
     locations."/".proxyPass = "http://localhost:2283";
   };
 
+  ## obsidian  
+  #virtualisation.oci-containers.containers."obsidian" = {
+  #  image = "lscr.io/linuxserver/obsidian:latest";
+  #  volumes = [
+  #    "/path/to/config:/config"
+  #  ];
+  #  ports = [
+  #    # not sure which of these to use
+  #    #"3000:3000" # http, must be proxied
+  #    #"3001:3001" # https
+  #  ];
+  #  environment = {
+  #    "PUID" = "10000";
+  #    "PGID" = "10000";
+  #  };
+  #  extraOptions = [ "--shm-size=1gb" ];
+  #};
+  #services.nginx.virtualHosts."obsidian.n3mohomelab.xyz" = {
+  #  forceSSL = true;
+  #  useACMEHost = "n3mohomelab.xyz";
+  #  locations."/".proxyPass = "http://localhost:3000"; # not sure which port to use
+  #};
+
   # radicale
   services.radicale = {
     enable = true;
@@ -638,18 +631,6 @@
     locations."/".proxyPass = "http://localhost:1234";
   };
 
-  ## hauk 
-  #virtualisation.oci-containers.containers."hauk" = {
-  #  image="bilde2910/hauk:latest";
-  #  ports = [ "8082:80" ];
-  #  volumes = [ "/srv/state/hauk:/etc/hauk" ];
-  #};
-  #services.nginx.virtualHosts."hauk.n3mohomelab.xyz" = {
-  #  forceSSL = true;
-  #  useACMEHost = "n3mohomelab.xyz";
-  #  locations."/".proxyPass = "http://localhost:8082";
-  #};
-
   # syncthing
   services.syncthing = {
     enable = true;
@@ -661,20 +642,15 @@
     settings = {
       devices = {
         "l4p70p".id = "KGVUOGB-QHWXGNM-HU5FOLN-U6G27HF-TBOIWGF-HFLINIT-CY7KW3L-GAMUVA7";
-        "d35k70p".id = "AT4R74X-WFCYYHF-UDWSNSW-E3EAVR4-D3PQAG4-HHWTMNU-4444DTN-OWSS2QR";
-        "ph0n3".id = "6UXKBRR-DEEFFKO-YFD4WTR-EZCVVCN-CXKRVYE-J7D5XOH-HBLODJC-TT3ZVAE";
+        "ph0n3".id = "RJ3E5FH-Y2EYUDV-KFLBIKO-DV4LOVF-7NQ57AP-Q3A6LFZ-FW2CFDO-RETJPQS";
       };
       folders = {
-        "Music" = {
-            path = "/srv/storage/media/music";
-            devices = [ "l4p70p" ];
-        };
-        "Nest" = {
-            path = "/srv/storage/nest";
-            devices = [ "d35k70p" ];
-        };
         "Books" = {
             path = "/srv/storage/media/books";
+            devices = [ "l4p70p" "ph0n3" ];
+        };
+        "pkm" = {
+            path = "/srv/storage/media/pkm";
             devices = [ "l4p70p" "ph0n3" ];
         };
       };

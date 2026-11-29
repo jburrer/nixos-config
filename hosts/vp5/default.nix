@@ -116,6 +116,15 @@ in {
         enableACME = true;
         locations."/".proxyPass = "http://localhost:${nestWebPort}";
       };
+      # nest pro forma webpage
+      "proforma.thenest207.live" = {
+        forceSSL = true;
+        useACMEHost = "thenest207.live";
+        root = "/var/www/proforma.thenest207.live/dist";
+        locations."/" = {
+          tryFiles = "$uri $uri/ /index.html";
+        };
+      };
       # webhook  (for updating website)
       "webhook.thenest207.live" = {
         forceSSL = true;
