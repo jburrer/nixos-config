@@ -171,10 +171,50 @@ in {
     };
   };
 
+  ## mediamtx to restream nest livestream
+  # set up admin user
+  users.users."admin" = {
+    isSystemUser = true;
+    uid = 33;
+    group = "admin";
+    extraGroups  = [ "docker" "disk" ]; # for beszel monitoring
+  };
+  users.groups."admin".gid = 33;
+  # docker
+  virtualisation = {
+    docker.enable = true;
+    oci-containers.backend = "docker"; 
+  };
+  # mediamtx for restreaming
+  virtualisation.oci-containers.containers."mediamtx" = {
+    image = "bluenviron/mediamtx:1-ffmpeg";
+    volumes = [
+      "/etc/appstate/mediamtx:/etc/mediamtx"
+    ];
+    cmd = [ "./mediamtx.yml" ];
+    extraOptions = [ "--workdir=/etc/mediamtx" ];
+    ports = [ "1935:1935" ];
+    environment.MTX_RTSPTRANSPORTS = "tcp";
+  };
+  environment.etc."appstate/mediamtx/mediamtx.yml" = {
+    text = ''
+      logLevel: info
+      paths:
+        live:
+          alwaysAvailable: true
+          alwaysAvailableFile: "/etc/mediamtx/technical-difficulties-loop-horizontal.mp4"
+          runOnAvailable: ffmpeg -rtsp_transport tcp -re -i rtsp://localhost:8554/live -c copy -f flv "rtmp://a.rtmp.youtube.com/live2/56eu-6xs6-mwgx-9ucy-2gqb"
+          runOnAvailableRestart: yes
+    '';
+    user = "admin";
+    group = "admin";
+    mode = "0644";
+  };
+
   # open firewall for web hosting
   networking.firewall = {
     enable = true;
-    allowedTCPPorts = [ 80 443 2222 ];
+    allowedTCPPorts = [ 80 443 2222 1935 ];
   };
 
 }
