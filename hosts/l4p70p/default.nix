@@ -11,9 +11,13 @@
   configDir = "${config.homeDir}/Documents/nixos-config";
 
   # boot 
-  boot.loader = {
-    systemd-boot.enable = true;
-    efi.canTouchEfiVariables = true;
+  boot = {
+    loader = {
+      systemd-boot.enable = true;
+      efi.canTouchEfiVariables = true;
+    };
+    kernelPackages = pkgs.linuxPackages_latest;
+    initrd.luks.devices."luks-3663e4db-ae9e-44db-a184-c923753a4433".device = "/dev/disk/by-uuid/3663e4db-ae9e-44db-a184-c923753a4433";
   };
 
   # system76 hardware settings
