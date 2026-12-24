@@ -8,26 +8,41 @@
     [ (modulesPath + "/installer/scan/not-detected.nix")
     ];
 
-  boot.initrd.availableKernelModules = [ "xhci_pci" "thunderbolt" "nvme" "sdhci_pci" ];
+  boot.initrd.availableKernelModules = [ "xhci_pci" "thunderbolt" "nvme" "usb_storage" "sd_mod" "sdhci_pci" ];
   boot.initrd.kernelModules = [ ];
   boot.kernelModules = [ "kvm-intel" ];
   boot.extraModulePackages = [ ];
 
   fileSystems."/" =
-    { device = "/dev/disk/by-uuid/5e19cda1-899b-4bff-81fe-3c3038e521ee";
-      fsType = "ext4";
+    { device = "/dev/mapper/luks-d0e08efb-4731-42f6-9337-0ba55ab0605d";
+      fsType = "btrfs";
+    };
+
+  boot.initrd.luks.devices."luks-d0e08efb-4731-42f6-9337-0ba55ab0605d".device = "/dev/disk/by-uuid/d0e08efb-4731-42f6-9337-0ba55ab0605d";
+
+  fileSystems."/home" =
+    { device = "/dev/mapper/luks-d0e08efb-4731-42f6-9337-0ba55ab0605d";
+      fsType = "btrfs";
+      options = [ "subvol=home" ];
+    };
+
+  fileSystems."/nix" =
+    { device = "/dev/mapper/luks-d0e08efb-4731-42f6-9337-0ba55ab0605d";
+      fsType = "btrfs";
+      options = [ "subvol=nix" ];
     };
 
   fileSystems."/boot" =
-    { device = "/dev/disk/by-uuid/C454-61D8";
+    { device = "/dev/disk/by-uuid/F2F1-3653";
       fsType = "vfat";
-      options = [ "fmask=0022" "dmask=0022" ];
+      options = [ "fmask=0077" "dmask=0077" ];
     };
 
   swapDevices =
-    [ { device = "/dev/disk/by-uuid/09720945-f9b6-4678-b6dc-12d7383b8316"; }
+    [ { device = "/dev/mapper/luks-3663e4db-ae9e-44db-a184-c923753a4433"; }
     ];
 
   nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";
+  hardware.cpu.intel.npu.enable = true;
   hardware.cpu.intel.updateMicrocode = lib.mkDefault config.hardware.enableRedistributableFirmware;
 }
