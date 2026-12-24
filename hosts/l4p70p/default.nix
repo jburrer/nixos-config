@@ -31,29 +31,8 @@
   # run non-free programs
   nixpkgs.config.allowUnfree = true;
 
-  ## fix for trackpad breaking after wake from suspend
-  #powerManagement.resumeCommands = ''
-  #  ${pkgs.kmod}/bin/modprobe -r i2c_hid_acpi
-  #  ${pkgs.kmod}/bin/modprobe i2c_hid_acpi
-  #'';
-
-  powerManagement.enable = true;
-  systemd.services.fix-touchpad = {
-    description = "Reload touchpad driver after resume";
-    wantedBy = [ "sleep.target" ];
-    before = [ "sleep.target" ];
-    unitConfig.StopWhenUnneeded = true;
-    serviceConfig = {
-      Type = "oneshot";
-      RemainAfterExit = true;
-      ExecStart = "${pkgs.coreutils}/bin/true";
-      ExecStop = pkgs.writeShellScript "fix-touchpad-resume" ''
-        ${pkgs.coreutils}/bin/sleep 1
-        ${pkgs.kmod}/bin/modprobe -r i2c_hid_acpi
-        ${pkgs.kmod}/bin/modprobe i2c_hid_acpi
-      '';
-    };
-  };
+  # fix for trackpad breaking after wake from suspend
+  boot.blacklistedKernelModules = [ "psmouse" ];
 
   # fix for tailscale breaking after wake from suspend
   systemd.services.tailscale-restart = {
