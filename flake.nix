@@ -109,32 +109,6 @@
           }
         ];
       };
-      "d35k70p" = nixpkgs.lib.nixosSystem {
-        inherit system;
-        specialArgs = inputs // { inherit stablePkgs; };
-        modules = [
-          ./hosts/d35k70p
-          (nixConf pkgs)
-          ({pkgs, ...}: { nixpkgs.overlays = [
-            emacs-overlay.overlay
-            nur.overlays.default
-          ]; })
-          #impermanence.nixosModules.impermanence
-          sops-nix.nixosModules.sops
-          musnix.nixosModules.musnix
-          home-manager.nixosModules.home-manager {
-            home-manager = {
-              useGlobalPkgs = true;
-              useUserPackages = true;
-              extraSpecialArgs = inputs // { inherit stablePkgs; };
-              users."${user}".imports = [
-                flatpaks.homeManagerModules.nix-flatpak
-                betterfox.homeModules.betterfox
-              ];
-            };
-          }
-        ];
-      };
       "m3d14" = nixpkgs.lib.nixosSystem {
         inherit system;
         specialArgs = inputs;
